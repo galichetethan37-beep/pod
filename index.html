@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎙️ Podcast Studio Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #F7931E;
+            --dark: #1A1A2E;
+            --darker: #0F0F1E;
+            --light: #EAEAEA;
+            --accent: #00D9FF;
+            --success: #4ECDC4;
+            --danger: #FF006E;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .background-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,107,53,0.03) 2px, rgba(255,107,53,0.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,217,255,0.03) 2px, rgba(0,217,255,0.03) 4px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2em, 5vw, 4em);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: -2px;
+        }
+
+        .subtitle {
+            font-size: clamp(0.9em, 2vw, 1.2em);
+            color: var(--accent);
+        }
+
+        /* ==================== MODE PC ==================== */
+        .pc-mode {
+            display: none;
+        }
+
+        .pc-mode.active {
+            display: block;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar {
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            animation: slideRight 0.6s ease-out;
+        }
+
+        .connection-box {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.2), rgba(0, 217, 255, 0.2));
+            border: 2px solid var(--accent);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .connection-box h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .code-display {
+            font-size: 3.5em;
+            font-weight: 700;
+            letter-spacing: 15px;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+            margin: 20px 0;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        .connection-url {
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 0.85em;
+            color: var(--accent);
+            word-break: break-all;
+            margin-top: 15px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .indicator-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        .indicator-dot.connected {
+            background: var(--success);
+            animation: none;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .controls-section {
+            margin-bottom: 25px;
+        }
+
+        .controls-section h4 {
+            font-family: 'Syne', sans-serif;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .button-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        button {
+            font-family: 'Space Mono', monospace;
+            padding: 15px 20px;
+            font-size: 1em;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #2D9CDB);
+            color: white;
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #C7004C);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 0, 110, 0.4);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #0099CC);
+            color: var(--dark);
+            box-shadow: 0 4px 15px rgba(0, 217, 255, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .keyboard-shortcuts {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .shortcut-item:last-child {
+            border-bottom: none;
+        }
+
+        .key-badge {
+            background: var(--dark);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .video-section {
+            animation: slideLeft 0.6s ease-out;
+        }
+
+        .video-container {
+            position: relative;
+            background: var(--dark);
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            box-shadow: 0 10px 40px rgba(255, 107, 53, 0.3);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: black;
+        }
+
+        .fade-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 10;
+        }
+
+        .fade-overlay.active {
+            opacity: 1;
+        }
+
+        .camera-label {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 107, 53, 0.9);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.1em;
+            z-index: 5;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .recording-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 0, 110, 0.9);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 5;
+        }
+
+        .recording-overlay.active {
+            display: flex;
+        }
+
+        .rec-dot {
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        .timer-display {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: var(--accent);
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 2em;
+            font-weight: 700;
+            z-index: 5;
+            display: none;
+        }
+
+        .timer-display.active {
+            display: block;
+        }
+
+        .connected-device {
+            background: rgba(78, 205, 196, 0.1);
+            border: 2px solid var(--success);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .connected-device.active {
+            display: block;
+        }
+
+        /* ==================== MODE MOBILE ==================== */
+        .mobile-mode {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .mobile-mode.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mobile-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .connection-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .connection-screen.hidden {
+            display: none;
+        }
+
+        .mobile-connection-box {
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .mobile-connection-box h2 {
+            font-family: 'Syne', sans-serif;
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .code-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .code-digit {
+            width: 60px;
+            height: 80px;
+            font-size: 2.5em;
+            font-weight: 700;
+            text-align: center;
+            background: var(--dark);
+            border: 3px solid var(--primary);
+            border-radius: 12px;
+            color: var(--primary);
+            font-family: 'Space Mono', monospace;
+            caret-color: var(--accent);
+        }
+
+        .code-digit:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+        }
+
+        .connect-btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+
+        .camera-screen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+        }
+
+        .camera-screen.active {
+            display: flex;
+        }
+
+        .mobile-status-bar {
+            background: rgba(26, 26, 46, 0.9);
+            border: 2px solid var(--success);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mobile-status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mobile-camera-view {
+            flex: 1;
+            position: relative;
+            background: black;
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .mobile-camera-view video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .camera-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid white;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .camera-btn:active {
+            transform: scale(0.9);
+            background: rgba(255, 107, 53, 0.8);
+        }
+
+        .error-message {
+            background: rgba(255, 0, 110, 0.2);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            color: var(--light);
+            text-align: center;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .instruction {
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: var(--accent);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideRight {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideLeft {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .code-digit {
+                width: 50px;
+                height: 70px;
+                font-size: 2em;
+            }
+            
+            .code-inputs {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-pattern"></div>
+    
+    <!-- ==================== MODE PC ==================== -->
+    <div class="pc-mode" id="pcMode">
+        <div class="container">
+            <header>
+                <h1>PODCAST STUDIO PRO</h1>
+                <div class="subtitle">Multi-Camera Recording System - PC</div>
+            </header>
+
+            <div class="main-grid">
+                <div class="sidebar">
+                    <div class="connection-box">
+                        <h3>📱 Connexion Smartphone</h3>
+                        <div class="code-display" id="connectionCode">----</div>
+                        <div style="font-size: 0.9em; margin-top: 10px;">
+                            Sur votre smartphone, ouvrez cette page et entrez ce code
+                        </div>
+                        <div class="connection-url" id="connectionUrl">
+                            Cliquez sur "Configurer" pour générer le code
+                        </div>
+                    </div>
+
+                    <div class="status-indicator">
+                        <div class="indicator-dot" id="statusDot"></div>
+                        <div id="statusText">En attente de connexion</div>
+                    </div>
+
+                    <div class="connected-device" id="connectedDevice">
+                        <strong>📱 Smartphone connecté</strong>
+                        <div style="font-size: 0.9em; margin-top: 5px; color: var(--success);">
+                            Caméra 2 disponible
+                        </div>
+                    </div>
+
+                    <div class="controls-section">
+                        <h4>🎬 Enregistrement</h4>
+                        <div class="button-grid">
+                            <button class="btn-primary" id="setupBtn">⚙️ Configurer</button>
+                            <button class="btn-success" id="startBtn" disabled>⏺️ Démarrer</button>
+                            <button class="btn-danger" id="stopBtn" disabled>⏹️ Arrêter</button>
+                        </div>
+                    </div>
+
+                    <div class="controls-section">
+                        <h4>💾 Téléchargements</h4>
+                        <div class="button-grid">
+                            <button class="btn-accent" id="downloadVideoBtn" disabled>📹 Vidéo</button>
+                            <button class="btn-accent" id="downloadAudioBtn" disabled>🎵 Audio</button>
+                        </div>
+                    </div>
+
+                    <div class="keyboard-shortcuts">
+                        <h4 style="color: var(--accent); margin-bottom: 15px;">⌨️ Raccourcis</h4>
+                        <div class="shortcut-item">
+                            <span>Caméra PC</span>
+                            <span class="key-badge">A</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <span>Caméra Smartphone</span>
+                            <span class="key-badge">Z</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <span>Partage d'écran</span>
+                            <span class="key-badge">E</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-section">
+                    <div class="video-container">
+                        <div class="fade-overlay" id="fadeOverlay"></div>
+                        <div class="camera-label" id="cameraLabel">Caméra non active</div>
+                        <div class="recording-overlay" id="recordingOverlay">
+                            <div class="rec-dot"></div>
+                            <span>REC</span>
+                        </div>
+                        <div class="timer-display" id="timerDisplay">00:00:00</div>
+                        <video id="preview" autoplay muted playsinline></video>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODE MOBILE ==================== -->
+    <div class="mobile-mode" id="mobileMode">
+        <div class="mobile-container">
+            <header>
+                <h1>📱 CAMÉRA MOBILE</h1>
+                <div class="subtitle">Podcast Studio Pro</div>
+            </header>
+
+            <div class="connection-screen" id="connectionScreen">
+                <div class="mobile-connection-box">
+                    <h2>🔐 Code de connexion</h2>
+                    <p style="margin-bottom: 20px; color: var(--light); font-size: 0.9em;">
+                        Entrez le code affiché sur votre PC
+                    </p>
+                    
+                    <div class="code-inputs">
+                        <input type="text" maxlength="1" class="code-digit" id="digit1" inputmode="numeric" pattern="[0-9]">
+                        <input type="text" maxlength="1" class="code-digit" id="digit2" inputmode="numeric" pattern="[0-9]">
+                        <input type="text" maxlength="1" class="code-digit" id="digit3" inputmode="numeric" pattern="[0-9]">
+                        <input type="text" maxlength="1" class="code-digit" id="digit4" inputmode="numeric" pattern="[0-9]">
+                    </div>
+                    
+                    <button class="btn-primary connect-btn" id="connectBtn">
+                        Se connecter
+                    </button>
+
+                    <div class="instruction">
+                        💡 Le code est un nombre à 4 chiffres généré sur votre PC
+                    </div>
+
+                    <div class="error-message" id="errorMessage">
+                        Code incorrect. Vérifiez et réessayez.
+                    </div>
+                </div>
+            </div>
+
+            <div class="camera-screen" id="cameraScreen">
+                <div class="mobile-status-bar">
+                    <div class="mobile-status-indicator">
+                        <div class="indicator-dot connected"></div>
+                        <span>Connecté au PC</span>
+                    </div>
+                    <div style="font-weight: 700; color: var(--success);">
+                        CAM 2
+                    </div>
+                </div>
+
+                <div class="mobile-camera-view">
+                    <div class="camera-label">Caméra Smartphone</div>
+                    <video id="cameraPreview" autoplay playsinline></video>
+                    
+                    <div class="camera-controls">
+                        <button class="camera-btn" id="flipBtn">🔄</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Détection PC vs Mobile
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) 
+                        || window.innerWidth < 768;
+        
+        const pcMode = document.getElementById('pcMode');
+        const mobileMode = document.getElementById('mobileMode');
+
+        if (isMobile) {
+            mobileMode.classList.add('active');
+            initMobileMode();
+        } else {
+            pcMode.classList.add('active');
+            initPCMode();
+        }
+
+        // ==================== MODE PC ====================
+        function initPCMode() {
+            let connectionCode = null;
+            let pcWebcamStream = null;
+            let mobileStream = null;
+            let screenStream = null;
+            let audioStream = null;
+            let currentStream = null;
+            
+            let videoRecorder = null;
+            let audioRecorder = null;
+            let videoChunks = [];
+            let audioChunks = [];
+            
+            let isRecording = false;
+            let startTime = null;
+            let timerInterval = null;
+            let isTransitioning = false;
+
+            const preview = document.getElementById('preview');
+            const fadeOverlay = document.getElementById('fadeOverlay');
+            const cameraLabel = document.getElementById('cameraLabel');
+            const recordingOverlay = document.getElementById('recordingOverlay');
+            const timerDisplay = document.getElementById('timerDisplay');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const connectionCodeDisplay = document.getElementById('connectionCode');
+            const connectionUrl = document.getElementById('connectionUrl');
+            const connectedDevice = document.getElementById('connectedDevice');
+            
+            const setupBtn = document.getElementById('setupBtn');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const downloadVideoBtn = document.getElementById('downloadVideoBtn');
+            const downloadAudioBtn = document.getElementById('downloadAudioBtn');
+
+            function generateCode() {
+                return Math.floor(1000 + Math.random() * 9000).toString();
+            }
+
+            setupBtn.addEventListener('click', async () => {
+                try {
+                    connectionCode = generateCode();
+                    connectionCodeDisplay.textContent = connectionCode;
+                    connectionUrl.textContent = `${window.location.origin}${window.location.pathname}?code=${connectionCode}`;
+                    
+                    pcWebcamStream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
+                        audio: false
+                    });
+                    
+                    audioStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true
+                        },
+                        video: false
+                    });
+                    
+                    switchCamera(pcWebcamStream, 'Caméra PC');
+                    
+                    localStorage.setItem('podcast_code', connectionCode);
+                    checkForMobileConnection();
+                    
+                    statusText.textContent = 'En attente du smartphone...';
+                    startBtn.disabled = false;
+                    setupBtn.disabled = true;
+                    
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    alert('Erreur: ' + error.message + '\n\nAutorisez la caméra et le micro dans votre navigateur.');
+                }
+            });
+
+            function checkForMobileConnection() {
+                const checkInterval = setInterval(() => {
+                    const mobileConnected = localStorage.getItem('podcast_mobile_connected');
+                    if (mobileConnected === connectionCode) {
+                        statusDot.classList.add('connected');
+                        statusText.textContent = 'Smartphone connecté ✓';
+                        connectedDevice.classList.add('active');
+                        clearInterval(checkInterval);
+                    }
+                }, 1000);
+            }
+
+            async function switchCamera(stream, label) {
+                if (isTransitioning) return;
+                isTransitioning = true;
+                
+                fadeOverlay.classList.add('active');
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                currentStream = stream;
+                preview.srcObject = stream;
+                cameraLabel.textContent = label;
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                fadeOverlay.classList.remove('active');
+                
+                isTransitioning = false;
+            }
+
+            document.addEventListener('keydown', async (e) => {
+                if (!pcWebcamStream || isTransitioning) return;
+                
+                const key = e.key.toLowerCase();
+                
+                if (key === 'a') {
+                    await switchCamera(pcWebcamStream, 'Caméra PC');
+                } else if (key === 'z') {
+                    const mobileConnected = localStorage.getItem('podcast_mobile_connected');
+                    if (mobileConnected === connectionCode) {
+                        alert('📱 Basculer vers la caméra smartphone\n\nNote: Dans cette version démo, la vidéo du smartphone n\'est pas transmise en temps réel.\n\nPour une vraie transmission vidéo, il faudrait ajouter WebRTC avec serveur de signalisation.');
+                    } else {
+                        alert('Smartphone non connecté. Scannez le code d\'abord.');
+                    }
+                } else if (key === 'e') {
+                    try {
+                        if (screenStream) {
+                            screenStream.getTracks().forEach(track => track.stop());
+                        }
+                        screenStream = await navigator.mediaDevices.getDisplayMedia({
+                            video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
+                            audio: false
+                        });
+                        await switchCamera(screenStream, 'Partage d\'écran');
+                    } catch (error) {
+                        console.error('Erreur partage d\'écran:', error);
+                    }
+                }
+            });
+
+            startBtn.addEventListener('click', () => {
+                videoChunks = [];
+                audioChunks = [];
+                
+                videoRecorder = new MediaRecorder(currentStream, {
+                    mimeType: 'video/webm;codecs=vp9',
+                    videoBitsPerSecond: 5000000
+                });
+                
+                videoRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) videoChunks.push(e.data);
+                };
+                
+                audioRecorder = new MediaRecorder(audioStream, {
+                    mimeType: 'audio/webm;codecs=opus'
+                });
+                
+                audioRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) audioChunks.push(e.data);
+                };
+                
+                videoRecorder.start(100);
+                audioRecorder.start(100);
+                
+                isRecording = true;
+                startTime = Date.now();
+                
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                recordingOverlay.classList.add('active');
+                timerDisplay.classList.add('active');
+                
+                timerInterval = setInterval(updateTimer, 1000);
+            });
+
+            stopBtn.addEventListener('click', () => {
+                videoRecorder.stop();
+                audioRecorder.stop();
+                
+                isRecording = false;
+                clearInterval(timerInterval);
+                
+                stopBtn.disabled = true;
+                recordingOverlay.classList.remove('active');
+                
+                videoRecorder.onstop = () => {
+                    const videoBlob = new Blob(videoChunks, { type: 'video/webm' });
+                    const videoUrl = URL.createObjectURL(videoBlob);
+                    downloadVideoBtn.disabled = false;
+                    downloadVideoBtn.onclick = () => {
+                        const a = document.createElement('a');
+                        a.href = videoUrl;
+                        a.download = `podcast-video-${Date.now()}.webm`;
+                        a.click();
+                    };
+                };
+                
+                audioRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    downloadAudioBtn.disabled = false;
+                    downloadAudioBtn.onclick = () => {
+                        const a = document.createElement('a');
+                        a.href = audioUrl;
+                        a.download = `podcast-audio-${Date.now()}.webm`;
+                        a.click();
+                    };
+                };
+            });
+
+            function updateTimer() {
+                const elapsed = Date.now() - startTime;
+                const hours = Math.floor(elapsed / 3600000);
+                const minutes = Math.floor((elapsed % 3600000) / 60000);
+                const seconds = Math.floor((elapsed % 60000) / 1000);
+                
+                timerDisplay.textContent = 
+                    `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+        }
+
+        // ==================== MODE MOBILE ====================
+        function initMobileMode() {
+            let cameraStream = null;
+            let facingMode = 'user';
+            let connectionCode = null;
+            
+            const digit1 = document.getElementById('digit1');
+            const digit2 = document.getElementById('digit2');
+            const digit3 = document.getElementById('digit3');
+            const digit4 = document.getElementById('digit4');
+            const connectBtn = document.getElementById('connectBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const connectionScreen = document.getElementById('connectionScreen');
+            const cameraScreen = document.getElementById('cameraScreen');
+            const cameraPreview = document.getElementById('cameraPreview');
+            const flipBtn = document.getElementById('flipBtn');
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlCode = urlParams.get('code');
+            if (urlCode && urlCode.length === 4) {
+                digit1.value = urlCode[0];
+                digit2.value = urlCode[1];
+                digit3.value = urlCode[2];
+                digit4.value = urlCode[3];
+            }
+
+            const digits = [digit1, digit2, digit3, digit4];
+            
+            digits.forEach((digit, index) => {
+                digit.addEventListener('input', (e) => {
+                    const value = e.target.value;
+                    
+                    if (!/^\d*$/.test(value)) {
+                        e.target.value = '';
+                        return;
+                    }
+                    
+                    if (value && index < 3) {
+                        digits[index + 1].focus();
+                    }
+                });
+                
+                digit.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                        digits[index - 1].focus();
+                    }
+                });
+            });
+
+            digit1.focus();
+
+            connectBtn.addEventListener('click', async () => {
+                const code = digits.map(d => d.value).join('');
+                
+                if (code.length !== 4) {
+                    errorMessage.textContent = 'Veuillez entrer les 4 chiffres';
+                    errorMessage.classList.add('show');
+                    return;
+                }
+                
+                connectionCode = code;
+                errorMessage.classList.remove('show');
+                
+                try {
+                    await startCamera();
+                    
+                    localStorage.setItem('podcast_mobile_connected', connectionCode);
+                    
+                    connectionScreen.classList.add('hidden');
+                    cameraScreen.classList.add('active');
+                    
+                } catch (error) {
+                    errorMessage.textContent = 'Erreur d\'accès à la caméra: ' + error.message;
+                    errorMessage.classList.add('show');
+                }
+            });
+
+            async function startCamera() {
+                if (cameraStream) {
+                    cameraStream.getTracks().forEach(track => track.stop());
+                }
+                
+                try {
+                    cameraStream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: facingMode,
+                            width: { ideal: 1920 },
+                            height: { ideal: 1080 }
+                        },
+                        audio: false
+                    });
+                    
+                    cameraPreview.srcObject = cameraStream;
+                    
+                    console.log('Caméra démarrée avec le code:', connectionCode);
+                    
+                } catch (error) {
+                    console.error('Erreur caméra:', error);
+                    throw error;
+                }
+            }
+
+            flipBtn.addEventListener('click', async () => {
+                facingMode = facingMode === 'user' ? 'environment' : 'user';
+                await startCamera();
+            });
+
+            let wakeLock = null;
+            
+            async function requestWakeLock() {
+                try {
+                    if ('wakeLock' in navigator) {
+                        wakeLock = await navigator.wakeLock.request('screen');
+                    }
+                } catch (err) {
+                    console.error('Wake Lock error:', err);
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (wakeLock !== null && document.visibilityState === 'visible') {
+                    requestWakeLock();
+                }
+            });
+
+            window.addEventListener('beforeunload', () => {
+                if (cameraStream) {
+                    cameraStream.getTracks().forEach(track => track.stop());
+                }
+                if (wakeLock !== null) {
+                    wakeLock.release();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
